@@ -76,6 +76,25 @@ final class EventCrudTest extends AbstractAdminTestCase
     }
 
     /**
+     * Verifies the URL fields are in the "Links" fieldset and not in the location fieldset.
+     */
+    public function testNewFormShowsUrlFieldsInLinksFieldset(): void
+    {
+        $this->loginAs(TestUserFixtures::EDITOR_EMAIL);
+        $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, Action::NEW));
+
+        $this->assertResponseIsSuccessful();
+
+        $links = $crawler->filterXPath('//fieldset[.//*[@name="Event[url]"]]');
+        $this->assertCount(1, $links);
+        $this->assertCount(1, $links->filterXPath('.//*[@name="Event[ticketUrl]"]'));
+
+        $location = $crawler->filterXPath('//fieldset[.//*[@name="Event[location]"]]');
+        $this->assertCount(1, $location);
+        $this->assertCount(0, $location->filterXPath('.//input[@type="url"]'));
+    }
+
+    /**
      * Verifies the new event form shows the create button for each role that can create events.
      *
      * A new event has no organization until the form is submitted, unless the user has exactly one organization.

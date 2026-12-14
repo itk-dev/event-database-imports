@@ -105,14 +105,6 @@
         <source>admin.event.location.headline</source>
         <target>Location information</target>
       </trans-unit>
-      <trans-unit id="R1GXciR" resname="admin.event.location.url">
-        <source>admin.event.location.url</source>
-        <target>Homepage link (URL)</target>
-      </trans-unit>
-      <trans-unit id="kYS29at" resname="admin.event.location.ticketUrl">
-        <source>admin.event.location.ticketUrl</source>
-        <target>Ticket link (URL)</target>
-      </trans-unit>
       <trans-unit id="Ulyryls" resname="admin.event.location.location">
         <source>admin.event.location.location</source>
         <target>Location</target>
@@ -688,6 +680,18 @@
       <trans-unit id="dLtcRm1" resname="admin.crud.delete.in_use">
         <source>admin.crud.delete.in_use</source>
         <target>This item cannot be deleted because it is still referenced by other records.</target>
+      </trans-unit>
+      <trans-unit id="X.ARs.t" resname="admin.event.links.headline">
+        <source>admin.event.links.headline</source>
+        <target>Links</target>
+      </trans-unit>
+      <trans-unit id="Hlkz3hT" resname="admin.event.links.url">
+        <source>admin.event.links.url</source>
+        <target>Link to the event web page</target>
+      </trans-unit>
+      <trans-unit id="oB710PL" resname="admin.event.links.ticketUrl">
+        <source>admin.event.links.ticketUrl</source>
+        <target>Link to ticket sales</target>
       </trans-unit>
     </body>
   </file>
