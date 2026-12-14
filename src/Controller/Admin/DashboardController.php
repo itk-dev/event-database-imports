@@ -138,6 +138,6 @@ class DashboardController extends AbstractDashboardController
     {
         return Assets::new()
             ->addCssFile('/admin/styles/admin.css')
-            ->addJsFile('/scripts/form-scroll-to-error.js');
+            ->addJsFile('/admin/scripts/form-scroll-to-error.js');
     }
 }
