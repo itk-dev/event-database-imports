@@ -6,9 +6,12 @@ use App\EasyAdmin\Filter\HasOrganizationFilter;
 use App\Entity\Event;
 use App\Entity\Feed;
 use App\Entity\Organization;
+use App\Entity\Vocabulary;
+use App\Repository\VocabularyRepository;
 use App\Service\ImageServiceInterface;
 use App\Types\UserRoles;
 use Doctrine\Common\Collections\Order;
+use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -29,12 +32,16 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Translation\TranslatableMessage;
 
 class EventCrudController extends AbstractBaseCrudController
 {
     public function __construct(
         private readonly ImageServiceInterface $imageService,
+        private readonly VocabularyRepository $vocabularyRepository,
+        #[Autowire(env: 'EDITOR_TAG_VOCABULARY')]
+        private readonly string $editorTagVocabulary,
     ) {
     }
 
@@ -124,9 +131,25 @@ class EventCrudController extends AbstractBaseCrudController
             ->setLabel(new TranslatableMessage('admin.event.basic.image'))
             ->hideOnIndex()
             ->renderAsEmbeddedForm(EmbedImageController::class);
-        yield AssociationField::new('tags')
+        $tagsField = AssociationField::new('tags')
             ->setLabel(new TranslatableMessage('admin.event.basic.tags'))
             ->hideOnDetail();
+        if ('' !== $this->editorTagVocabulary) {
+            $vocabulary = $this->vocabularyRepository->findOneBy(['slug' => $this->editorTagVocabulary]);
+            if (!$vocabulary instanceof Vocabulary) {
+                // An empty tag list would remove all tags on save without a warning.
+                throw new \RuntimeException(sprintf('EDITOR_TAG_VOCABULARY: no vocabulary with the slug "%s" exists.', $this->editorTagVocabulary));
+            }
+            // The form drops selected tags that are not in the choices. Thus, a save removes tags outside the vocabulary.
+            $tagsField
+                ->setQueryBuilder(static fn (QueryBuilder $qb): QueryBuilder => $qb
+                    ->innerJoin('entity.vocabularies', 'vocabulary')
+                    ->andWhere('vocabulary = :vocabulary')
+                    ->setParameter('vocabulary', $vocabulary)
+                    ->orderBy('entity.name', 'ASC'))
+                ->setHelp(new TranslatableMessage('admin.event.basic.tags_vocabulary_help', ['vocabulary' => $vocabulary->getName()]));
+        }
+        yield $tagsField;
         yield ArrayField::new('tags')
             ->setLabel(new TranslatableMessage('admin.event.basic.tags'))
             ->onlyOnDetail();

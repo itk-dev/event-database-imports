@@ -101,6 +101,10 @@
         <source>admin.event.basic.tags</source>
         <target>Tags</target>
       </trans-unit>
+      <trans-unit id="tagsVocHelp" resname="admin.event.basic.tags_vocabulary_help">
+        <source>admin.event.basic.tags_vocabulary_help</source>
+        <target>You can only select tags from the vocabulary "{vocabulary}". Other tags are removed when you save the event.</target>
+      </trans-unit>
       <trans-unit id="ehe_yFw" resname="admin.event.location.headline">
         <source>admin.event.location.headline</source>
         <target>Location information</target>
