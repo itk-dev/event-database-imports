@@ -689,6 +689,10 @@
         <source>admin.crud.delete.in_use</source>
         <target>This item cannot be deleted because it is still referenced by other records.</target>
       </trans-unit>
+      <trans-unit id="RTXdXDG" resname="admin.event.action.duplicate">
+        <source>admin.event.action.duplicate</source>
+        <target>Copy</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
