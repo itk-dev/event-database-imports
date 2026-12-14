@@ -102,7 +102,7 @@ final class EventTagVocabularyTest extends AbstractAdminTestCase
         $this->client->catchExceptions(false);
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('does-not-exist');
+        $this->expectExceptionMessageIsOrContains('does-not-exist');
 
         $this->requestEditForm();
     }
@@ -116,7 +116,7 @@ final class EventTagVocabularyTest extends AbstractAdminTestCase
     private function rebootClient(): void
     {
         self::ensureKernelShutdown();
-        $this->client = static::createClient();
+        $this->client = self::createClient();
     }
 
     private function requestEditForm(): Crawler
@@ -145,7 +145,7 @@ final class EventTagVocabularyTest extends AbstractAdminTestCase
     private function storedTagNames(): array
     {
         self::getContainer()->get('doctrine')->getManager()->clear();
-        $names = array_map(static fn ($tag): string => (string) $tag->getName(), $this->findEvent()->getTags()->toArray());
+        $names = array_map(static fn (\App\Entity\Tag $tag): string => (string) $tag->getName(), $this->findEvent()->getTags()->toArray());
         sort($names);
 
         return $names;
