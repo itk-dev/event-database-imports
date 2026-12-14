@@ -8,7 +8,7 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
-- [PR-XXX](https://github.com/itk-dev/event-database-imports/pull/XXX)
+- [PR-140](https://github.com/itk-dev/event-database-imports/pull/140)
   Make the image required in the admin event form: the editor can replace the image, but cannot remove it
 - [PR-137](https://github.com/itk-dev/event-database-imports/pull/137)
   Remove the Symfony AI Mate MCP server from the Claude Code setup (Mate 0.15 has no `serve` command), and fix
