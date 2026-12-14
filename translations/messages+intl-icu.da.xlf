@@ -101,14 +101,6 @@
         <source>admin.event.location.headline</source>
         <target state="translated">Sted</target>
       </trans-unit>
-      <trans-unit id="R1GXciR" resname="admin.event.location.url">
-        <source>admin.event.location.url</source>
-        <target state="translated">Url</target>
-      </trans-unit>
-      <trans-unit id="kYS29at" resname="admin.event.location.ticketUrl">
-        <source>admin.event.location.ticketUrl</source>
-        <target state="translated">Billet Url</target>
-      </trans-unit>
       <trans-unit id="Ulyryls" resname="admin.event.location.location">
         <source>admin.event.location.location</source>
         <target state="translated">Sted</target>
@@ -688,6 +680,18 @@
       <trans-unit id="dLtcRm1" resname="admin.crud.delete.in_use">
         <source>admin.crud.delete.in_use</source>
         <target>Dette element kan ikke slettes, fordi det stadig er i brug af andre poster.</target>
+      </trans-unit>
+      <trans-unit id="X.ARs.t" resname="admin.event.links.headline">
+        <source>admin.event.links.headline</source>
+        <target state="translated">Links</target>
+      </trans-unit>
+      <trans-unit id="Hlkz3hT" resname="admin.event.links.url">
+        <source>admin.event.links.url</source>
+        <target state="translated">Link til arrangementets hjemmeside</target>
+      </trans-unit>
+      <trans-unit id="oB710PL" resname="admin.event.links.ticketUrl">
+        <source>admin.event.links.ticketUrl</source>
+        <target state="translated">Link til billetkøb</target>
       </trans-unit>
     </body>
   </file>

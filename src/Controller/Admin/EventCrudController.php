@@ -139,14 +139,17 @@ class EventCrudController extends AbstractBaseCrudController
             ->renderExpanded(false)
             ->useEntryCrudForm();
 
-        yield FormField::addFieldset('Location information')
-            ->setLabel(new TranslatableMessage('admin.event.location.headline'));
+        yield FormField::addFieldset('Links')
+            ->setLabel(new TranslatableMessage('admin.event.links.headline'));
         yield UrlField::new('url')
-            ->setLabel(new TranslatableMessage('admin.event.location.url'))
+            ->setLabel(new TranslatableMessage('admin.event.links.url'))
             ->hideOnIndex();
         yield UrlField::new('ticketUrl')
-            ->setLabel(new TranslatableMessage('admin.event.location.ticketUrl'))
+            ->setLabel(new TranslatableMessage('admin.event.links.ticketUrl'))
             ->hideOnIndex();
+
+        yield FormField::addFieldset('Location information')
+            ->setLabel(new TranslatableMessage('admin.event.location.headline'));
         yield AssociationField::new('location')
             ->setLabel(new TranslatableMessage('admin.event.location.location'));
 
