@@ -8,6 +8,8 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
+- [PR-147](https://github.com/itk-dev/event-database-imports/pull/147)
+  Make the feed auto excerpt use the full plain text of the description, and not only the first text node
 - [PR-137](https://github.com/itk-dev/event-database-imports/pull/137)
   Remove the Symfony AI Mate MCP server from the Claude Code setup (Mate 0.15 has no `serve` command), and fix
   stale references in `CLAUDE.md` and the subagents
