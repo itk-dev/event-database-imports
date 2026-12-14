@@ -8,6 +8,10 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
+- [PR-136](https://github.com/itk-dev/event-database-imports/pull/136)
+  Q4 2026 maintenance: update Composer dependencies to the latest minor versions, Elasticsearch to 8.19.26 and
+  the dev `node` image to 26
+
 ## [1.4.0] - 2026-11-08
 
 - [PR-135](https://github.com/itk-dev/event-database-imports/pull/135)
