@@ -689,6 +689,74 @@
         <source>admin.crud.delete.in_use</source>
         <target>Dette element kan ikke slettes, fordi det stadig er i brug af andre poster.</target>
       </trans-unit>
+      <trans-unit id="rpLgFgt" resname="login.forgot_password">
+        <source>login.forgot_password</source>
+        <target>Glemt adgangskode?</target>
+      </trans-unit>
+      <trans-unit id="rpPgReq" resname="reset_password.page.request">
+        <source>reset_password.page.request</source>
+        <target>Nulstil adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpPgHlp" resname="reset_password.page.request_help">
+        <source>reset_password.page.request_help</source>
+        <target>Skriv din e-mailadresse. Så sender vi dig et link, hvor du kan vælge en ny adgangskode.</target>
+      </trans-unit>
+      <trans-unit id="rpFmMai" resname="reset_password.form.mail">
+        <source>reset_password.form.mail</source>
+        <target>E-mail</target>
+      </trans-unit>
+      <trans-unit id="rpBtSnd" resname="reset_password.page.btn.send">
+        <source>reset_password.page.btn.send</source>
+        <target>Send link</target>
+      </trans-unit>
+      <trans-unit id="rpPgChk" resname="reset_password.page.check_email">
+        <source>reset_password.page.check_email</source>
+        <target>Tjek din e-mail</target>
+      </trans-unit>
+      <trans-unit id="rpPgCTx" resname="reset_password.page.check_email_text">
+        <source>reset_password.page.check_email_text</source>
+        <target>Hvis der findes en bruger med denne e-mailadresse, sender vi en e-mail med et link til at nulstille adgangskoden.</target>
+      </trans-unit>
+      <trans-unit id="rpPgExp" resname="reset_password.page.link_expires">
+        <source>reset_password.page.link_expires</source>
+        <target>Linket udløber om</target>
+      </trans-unit>
+      <trans-unit id="rpPgRst" resname="reset_password.page.reset">
+        <source>reset_password.page.reset</source>
+        <target>Vælg en ny adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpFmNew" resname="reset_password.form.new_password">
+        <source>reset_password.form.new_password</source>
+        <target>Ny adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpFmRep" resname="reset_password.form.repeat_password">
+        <source>reset_password.form.repeat_password</source>
+        <target>Gentag adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpBtSav" resname="reset_password.page.btn.save">
+        <source>reset_password.page.btn.save</source>
+        <target>Gem adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpPgSuc" resname="reset_password.page.success">
+        <source>reset_password.page.success</source>
+        <target>Din adgangskode er ændret. Du kan nu logge ind.</target>
+      </trans-unit>
+      <trans-unit id="rpEmSub" resname="reset_password.email.subject">
+        <source>reset_password.email.subject</source>
+        <target>Nulstil din adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpEmClk" resname="reset_password.email.click_link">
+        <source>reset_password.email.click_link</source>
+        <target>Klik på linket for at vælge en ny adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpEmBtn" resname="reset_password.email.reset_my_password">
+        <source>reset_password.email.reset_my_password</source>
+        <target>Nulstil min adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpEmIgn" resname="reset_password.email.ignore">
+        <source>reset_password.email.ignore</source>
+        <target>Hvis du ikke har bedt om en ny adgangskode, kan du se bort fra denne e-mail.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

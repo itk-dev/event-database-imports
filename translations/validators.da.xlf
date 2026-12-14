@@ -61,6 +61,18 @@
         <source>The start date must be before the end date</source>
         <target state="needs-l10n">__The start date must be before the end date</target>
       </trans-unit>
+      <trans-unit id="rpVaMai" resname="reset_password.form.enter_mail">
+        <source>reset_password.form.enter_mail</source>
+        <target>Skriv din e-mailadresse</target>
+      </trans-unit>
+      <trans-unit id="rpVaPwd" resname="reset_password.form.enter_password">
+        <source>reset_password.form.enter_password</source>
+        <target>Skriv en adgangskode</target>
+      </trans-unit>
+      <trans-unit id="rpVaMat" resname="reset_password.form.passwords_must_match">
+        <source>reset_password.form.passwords_must_match</source>
+        <target>De to adgangskoder skal være ens</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

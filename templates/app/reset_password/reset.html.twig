@@ -1,0 +1,27 @@
+{% extends 'app/base.html.twig' %}
+
+{% block form_pane %}
+    <h2 class="pb-2 pt-md-5">{{ page_title|trans }}</h2>
+
+    {{ form_start(resetForm) }}
+    <div class="form-group">
+        {{ form_label(resetForm.plainPassword.first, null, {label_attr: {class: 'form-control-label'}}) }}
+        <div class="form-widget">
+            {{ form_widget(resetForm.plainPassword.first, {attr: {class: 'form-control'}}) }}
+        </div>
+        {{ form_errors(resetForm.plainPassword.first) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(resetForm.plainPassword.second, null, {label_attr: {class: 'form-control-label'}}) }}
+        <div class="form-widget">
+            {{ form_widget(resetForm.plainPassword.second, {attr: {class: 'form-control'}}) }}
+        </div>
+        {{ form_errors(resetForm.plainPassword.second) }}
+    </div>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary btn-lg btn-block">{{ 'reset_password.page.btn.save'|trans }}</button>
+    </div>
+    {{ form_end(resetForm) }}
+{% endblock %}

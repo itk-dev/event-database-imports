@@ -33,10 +33,9 @@ class LoginController extends AbstractController
             'username_label' => new TranslatableMessage('login.user.mail'),
             'password_label' => new TranslatableMessage('login.user.password'),
             'sign_in_label' => new TranslatableMessage('login.label'),
-            // @TODO: build forgot password form.
-            // 'forgot_password_enabled' => true,
-            // 'forgot_password_path' => $this->generateUrl('...', ['...' => '...']),
-            // 'forgot_password_label' => 'Forgot your password?',
+            'forgot_password_enabled' => true,
+            'forgot_password_path' => $this->generateUrl('app_forgot_password_request'),
+            'forgot_password_label' => new TranslatableMessage('login.forgot_password'),
             'remember_me_enabled' => true,
             'remember_me_checked' => true,
             'remember_me_label' => new TranslatableMessage('login.page.remember'),
