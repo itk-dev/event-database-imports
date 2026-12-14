@@ -1,7 +1,7 @@
 ---
 name: messenger-handler-reviewer
 description: Review new or changed Symfony Messenger messages/handlers in the async import pipeline. Invoke after changing anything under src/Message/, src/MessageHandler/, or config/packages/messenger.yaml.
-tools: Glob, Grep, LS, Read, Bash
+tools: Glob, Grep, Read, Bash
 model: sonnet
 ---
 

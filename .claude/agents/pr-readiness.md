@@ -12,7 +12,7 @@ Run these checks in order. Keep going after a failure (collect all results), but
 1. **Composer valid** — `docker compose exec -T phpfpm composer validate composer.json --strict`
 2. **Composer normalized** — `docker compose exec -T phpfpm composer normalize --dry-run`
 3. **Composer audit** — `docker compose exec -T phpfpm composer audit --locked --abandoned=report`
-4. **Coding standards** — `task coding-standards:check` (markdown + php-cs-fixer + twig + yaml)
+4. **Coding standards** — `task coding-standards:check` (markdown + php-cs-fixer + twig + yaml). This task applies the markdown, PHP and yaml fixes before it checks. If `git status` shows changed files after it, report them as a blocker.
 5. **PHPStan** — `task code-analysis:phpstan`
 6. **Rector** — `docker compose exec -T phpfpm vendor/bin/rector process --dry-run` (the `rector` gate fails on any suggested change; run `task code-analysis:rector:apply` to fix).
 7. **Test suite** — `task test` (provisions `db_test`, then PHPUnit). Report totals + any failures/errors; documented skips are fine.
