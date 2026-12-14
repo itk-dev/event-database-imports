@@ -8,7 +8,7 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
-- [PR-N](https://github.com/itk-dev/event-database-imports/pull/N)
+- [PR-145](https://github.com/itk-dev/event-database-imports/pull/145)
   Add a copy action for events in the admin. The new event form opens with a copy of the event, and the copy gets
   its own image file when it is saved
 - [PR-137](https://github.com/itk-dev/event-database-imports/pull/137)
