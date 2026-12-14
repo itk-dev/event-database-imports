@@ -8,6 +8,9 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
+- [PR-N](https://github.com/itk-dev/event-database-imports/pull/N)
+  Add a start date filter to the admin event lists. The filter shows the events that have an occurrence that
+  starts in the period
 - [PR-137](https://github.com/itk-dev/event-database-imports/pull/137)
   Remove the Symfony AI Mate MCP server from the Claude Code setup (Mate 0.15 has no `serve` command), and fix
   stale references in `CLAUDE.md` and the subagents

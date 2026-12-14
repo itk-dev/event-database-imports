@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\EasyAdmin\Filter\HasOrganizationFilter;
+use App\EasyAdmin\Filter\OccurrenceStartFilter;
 use App\Entity\Event;
 use App\Entity\Feed;
 use App\Entity\Organization;
@@ -228,6 +229,7 @@ class EventCrudController extends AbstractBaseCrudController
             ->add('id')
             ->add('partners')
             ->add('location')
+            ->add(OccurrenceStartFilter::new('occurrences', new TranslatableMessage('admin.event.filter.occurrence_start')))
             ->add('tags')
             ->add('title')
             ->add('url')
