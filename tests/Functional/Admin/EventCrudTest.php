@@ -101,6 +101,38 @@ final class EventCrudTest extends AbstractAdminTestCase
     }
 
     /**
+     * Verifies the event forms load the occurrence end prefill script and keep the end input required.
+     */
+    #[DataProvider('formActionProvider')]
+    public function testFormLoadsOccurrenceEndPrefillScript(string $action): void
+    {
+        $this->loginAs(TestUserFixtures::EDITOR_EMAIL);
+        $parameters = Action::EDIT === $action ? ['entityId' => $this->findEventByTitle('Org A Event 1')->getId()] : [];
+
+        $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, $action, $parameters));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('script[src="/admin/scripts/occurrence-end-prefill.js"]');
+
+        // New occurrence rows are rendered from the collection prototype.
+        $prototype = $crawler->filter('[data-prototype*="Event[occurrences][__occurrencesname__][end]"]');
+        $this->assertCount(1, $prototype);
+        $this->assertMatchesRegularExpression(
+            '/<input[^>]*name="Event\[occurrences\]\[__occurrencesname__\]\[end\]"[^>]*required="required"/',
+            (string) $prototype->attr('data-prototype'),
+        );
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function formActionProvider(): iterable
+    {
+        yield 'new' => [Action::NEW];
+        yield 'edit' => [Action::EDIT];
+    }
+
+    /**
      * Verifies an org editor is denied access to edit another org's event.
      */
     public function testOrgEditorCannotEditOtherOrgEvent(): void

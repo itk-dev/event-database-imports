@@ -8,6 +8,8 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
+- [PR-142](https://github.com/itk-dev/event-database-imports/pull/142)
+  Prefill the occurrence end time with the start time + 1 hour in the event form
 - [PR-137](https://github.com/itk-dev/event-database-imports/pull/137)
   Remove the Symfony AI Mate MCP server from the Claude Code setup (Mate 0.15 has no `serve` command), and fix
   stale references in `CLAUDE.md` and the subagents
