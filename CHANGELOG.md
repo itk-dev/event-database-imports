@@ -8,7 +8,7 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
-- [PR-N](https://github.com/itk-dev/event-database-imports/pull/N)
+- [PR-144](https://github.com/itk-dev/event-database-imports/pull/144)
   Add a start date filter to the admin event lists. The filter shows the events that have an occurrence that
   starts in the period
 - [PR-137](https://github.com/itk-dev/event-database-imports/pull/137)
