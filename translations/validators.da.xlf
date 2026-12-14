@@ -61,6 +61,10 @@
         <source>The start date must be before the end date</source>
         <target state="needs-l10n">__The start date must be before the end date</target>
       </trans-unit>
+      <trans-unit id="iMgLoc1" resname="entity.image.local.not_blank">
+        <source>entity.image.local.not_blank</source>
+        <target state="translated">Begivenheden skal have et billede</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
