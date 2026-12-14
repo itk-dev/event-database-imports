@@ -81,6 +81,37 @@ final class EventIndexSortTest extends AbstractAdminTestCase
     }
 
     /**
+     * Verifies that an event without occurrences is last in both sort orders.
+     */
+    #[DataProvider('orderProvider')]
+    public function testEventWithoutOccurrencesIsLast(string $order): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $event = $em->find(Event::class, $this->ids['Org A Event 2']);
+        $this->assertInstanceOf(Event::class, $event);
+        foreach ($event->getOccurrences() as $occurrence) {
+            $em->remove($occurrence);
+        }
+        $em->flush();
+
+        $this->loginAs(TestUserFixtures::EDITOR_EMAIL);
+        $this->client->request(Request::METHOD_GET, $this->adminUrl(EventCrudController::class).'?'.http_build_query(['sort' => ['firstOccurrenceStart' => $order]]));
+
+        $this->assertResponseIsSuccessful();
+        $rowIds = $this->rowIds();
+        $this->assertSame($this->ids['Org A Event 2'], end($rowIds));
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function orderProvider(): iterable
+    {
+        yield 'ascending' => ['ASC'];
+        yield 'descending' => ['DESC'];
+    }
+
+    /**
      * Verifies that the dates show in the display time zone (Europe/Copenhagen).
      */
     public function testDatesShowInDisplayTimezone(): void

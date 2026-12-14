@@ -39,8 +39,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 class EventCrudController extends AbstractBaseCrudController
 {
     private const array OCCURRENCE_SORT_DQL = [
-        'firstOccurrenceStart' => 'SELECT MIN(sort_o1.start) FROM '.Occurrence::class.' sort_o1 WHERE sort_o1.event = entity',
-        'lastOccurrenceEnd' => 'SELECT MAX(sort_o2.end) FROM '.Occurrence::class.' sort_o2 WHERE sort_o2.event = entity',
+        'firstOccurrenceStart' => 'SELECT COALESCE(MIN(sort_o1.start), :sort_null) FROM '.Occurrence::class.' sort_o1 WHERE sort_o1.event = entity',
+        'lastOccurrenceEnd' => 'SELECT COALESCE(MAX(sort_o2.end), :sort_null) FROM '.Occurrence::class.' sort_o2 WHERE sort_o2.event = entity',
     ];
 
     public function __construct(
@@ -245,9 +245,13 @@ class EventCrudController extends AbstractBaseCrudController
             $order = 'DESC' === strtoupper($order) ? 'DESC' : 'ASC';
 
             $alias = 'sort_'.$property;
+            // Events must have occurrences. If an event has none, put it last.
+            // MariaDB has no "NULLS LAST", thus we use a date that sorts last.
+            $nullDate = 'DESC' === $order ? '0001-01-01 00:00:00' : '9999-12-31 23:59:59';
             // Put this sort before the default sort ('id') that EasyAdmin adds.
             $orderBy = $qb->getDQLPart('orderBy');
             $qb->addSelect(sprintf('(%s) AS HIDDEN %s', $dql, $alias))
+                ->setParameter('sort_null', $nullDate)
                 ->orderBy($alias, $order);
             foreach ($orderBy as $part) {
                 $qb->addOrderBy($part);
