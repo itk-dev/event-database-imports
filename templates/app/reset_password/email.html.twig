@@ -1,0 +1,9 @@
+<h1>{{ 'reset_password.email.subject'|trans }}</h1>
+
+<p>
+    {{ 'reset_password.email.click_link'|trans }}: <br><br>
+    <a href="{{ resetUrl }}">{{ 'reset_password.email.reset_my_password'|trans }}</a>.
+    {{ 'reset_password.page.link_expires'|trans }} {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+</p>
+
+<p>{{ 'reset_password.email.ignore'|trans }}</p>

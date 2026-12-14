@@ -689,6 +689,74 @@
         <source>admin.crud.delete.in_use</source>
         <target>This item cannot be deleted because it is still referenced by other records.</target>
       </trans-unit>
+      <trans-unit id="rpLgFgt" resname="login.forgot_password">
+        <source>login.forgot_password</source>
+        <target>Forgot your password?</target>
+      </trans-unit>
+      <trans-unit id="rpPgReq" resname="reset_password.page.request">
+        <source>reset_password.page.request</source>
+        <target>Reset your password</target>
+      </trans-unit>
+      <trans-unit id="rpPgHlp" resname="reset_password.page.request_help">
+        <source>reset_password.page.request_help</source>
+        <target>Type your email address. We send you a link to set a new password.</target>
+      </trans-unit>
+      <trans-unit id="rpFmMai" resname="reset_password.form.mail">
+        <source>reset_password.form.mail</source>
+        <target>Email</target>
+      </trans-unit>
+      <trans-unit id="rpBtSnd" resname="reset_password.page.btn.send">
+        <source>reset_password.page.btn.send</source>
+        <target>Send link</target>
+      </trans-unit>
+      <trans-unit id="rpPgChk" resname="reset_password.page.check_email">
+        <source>reset_password.page.check_email</source>
+        <target>Check your email</target>
+      </trans-unit>
+      <trans-unit id="rpPgCTx" resname="reset_password.page.check_email_text">
+        <source>reset_password.page.check_email_text</source>
+        <target>If a user with this email address exists, we send an email with a link to reset the password.</target>
+      </trans-unit>
+      <trans-unit id="rpPgExp" resname="reset_password.page.link_expires">
+        <source>reset_password.page.link_expires</source>
+        <target>The link expires in</target>
+      </trans-unit>
+      <trans-unit id="rpPgRst" resname="reset_password.page.reset">
+        <source>reset_password.page.reset</source>
+        <target>Set a new password</target>
+      </trans-unit>
+      <trans-unit id="rpFmNew" resname="reset_password.form.new_password">
+        <source>reset_password.form.new_password</source>
+        <target>New password</target>
+      </trans-unit>
+      <trans-unit id="rpFmRep" resname="reset_password.form.repeat_password">
+        <source>reset_password.form.repeat_password</source>
+        <target>Repeat the password</target>
+      </trans-unit>
+      <trans-unit id="rpBtSav" resname="reset_password.page.btn.save">
+        <source>reset_password.page.btn.save</source>
+        <target>Save password</target>
+      </trans-unit>
+      <trans-unit id="rpPgSuc" resname="reset_password.page.success">
+        <source>reset_password.page.success</source>
+        <target>Your password is changed. You can log in now.</target>
+      </trans-unit>
+      <trans-unit id="rpEmSub" resname="reset_password.email.subject">
+        <source>reset_password.email.subject</source>
+        <target>Reset your password</target>
+      </trans-unit>
+      <trans-unit id="rpEmClk" resname="reset_password.email.click_link">
+        <source>reset_password.email.click_link</source>
+        <target>Click the link to set a new password</target>
+      </trans-unit>
+      <trans-unit id="rpEmBtn" resname="reset_password.email.reset_my_password">
+        <source>reset_password.email.reset_my_password</source>
+        <target>Reset my password</target>
+      </trans-unit>
+      <trans-unit id="rpEmIgn" resname="reset_password.email.ignore">
+        <source>reset_password.email.ignore</source>
+        <target>If you did not ask for a new password, ignore this email.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,0 +1,23 @@
+{% extends 'app/base.html.twig' %}
+
+{% block form_pane %}
+    <h2 class="pb-2 pt-md-5">{{ page_title|trans }}</h2>
+
+    <p>{{ 'reset_password.page.request_help'|trans }}</p>
+
+    {{ form_start(requestForm) }}
+    <div class="form-group">
+        {{ form_label(requestForm.email, null, {label_attr: {class: 'form-control-label'}}) }}
+        <div class="form-widget">
+            {{ form_widget(requestForm.email, {attr: {class: 'form-control'}}) }}
+        </div>
+        {{ form_errors(requestForm.email) }}
+    </div>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary btn-lg btn-block">{{ 'reset_password.page.btn.send'|trans }}</button>
+    </div>
+    {{ form_end(requestForm) }}
+
+    <p><a href="{{ path('app_admin_login') }}">{{ 'page.confirm.log_in'|trans }}</a></p>
+{% endblock %}

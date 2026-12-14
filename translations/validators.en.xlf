@@ -61,6 +61,18 @@
         <source>The start date must be before the end date</source>
         <target>The start date must be before the end date</target>
       </trans-unit>
+      <trans-unit id="rpVaMai" resname="reset_password.form.enter_mail">
+        <source>reset_password.form.enter_mail</source>
+        <target>Type your email address</target>
+      </trans-unit>
+      <trans-unit id="rpVaPwd" resname="reset_password.form.enter_password">
+        <source>reset_password.form.enter_password</source>
+        <target>Type a password</target>
+      </trans-unit>
+      <trans-unit id="rpVaMat" resname="reset_password.form.passwords_must_match">
+        <source>reset_password.form.passwords_must_match</source>
+        <target>The two passwords must be the same</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
