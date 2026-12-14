@@ -5,11 +5,14 @@ namespace App\Controller\Admin;
 use App\EasyAdmin\Filter\HasOrganizationFilter;
 use App\Entity\Event;
 use App\Entity\Feed;
+use App\Entity\Occurrence;
 use App\Entity\Organization;
 use App\Service\ImageServiceInterface;
 use App\Types\UserRoles;
 use Doctrine\Common\Collections\Order;
+use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
@@ -18,6 +21,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetsDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
@@ -33,6 +38,11 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 class EventCrudController extends AbstractBaseCrudController
 {
+    private const array OCCURRENCE_SORT_DQL = [
+        'firstOccurrenceStart' => 'SELECT MIN(sort_o1.start) FROM '.Occurrence::class.' sort_o1 WHERE sort_o1.event = entity',
+        'lastOccurrenceEnd' => 'SELECT MAX(sort_o2.end) FROM '.Occurrence::class.' sort_o2 WHERE sort_o2.event = entity',
+    ];
+
     public function __construct(
         private readonly ImageServiceInterface $imageService,
     ) {
@@ -149,6 +159,14 @@ class EventCrudController extends AbstractBaseCrudController
             ->hideOnIndex();
         yield AssociationField::new('location')
             ->setLabel(new TranslatableMessage('admin.event.location.location'));
+        yield DateTimeField::new('firstOccurrenceStart')
+            ->setLabel(new TranslatableMessage('admin.event.first_occurrence'))
+            ->onlyOnIndex()
+            ->setSortable(true);
+        yield DateTimeField::new('lastOccurrenceEnd')
+            ->setLabel(new TranslatableMessage('admin.event.last_occurrence'))
+            ->onlyOnIndex()
+            ->setSortable(true);
 
         yield FormField::addFieldset('Organizer information')
             ->setLabel(new TranslatableMessage('admin.event.organizer.headline'));
@@ -205,6 +223,38 @@ class EventCrudController extends AbstractBaseCrudController
             ->setLabel(new TranslatableMessage('admin.event.edited.updated'))
             ->setDisabled()
             ->hideWhenCreating();
+    }
+
+    /**
+     * Sort by the first or last occurrence in the database query.
+     *
+     * EasyAdmin ignores sort keys that are not Doctrine fields, thus we add
+     * the sort for these keys here.
+     */
+    #[\Override]
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+
+        foreach ($searchDto->getCustomSort() as $property => $order) {
+            $dql = self::OCCURRENCE_SORT_DQL[$property] ?? null;
+            if (null === $dql) {
+                continue;
+            }
+            // The sort order comes from the URL. Allow only ASC or DESC.
+            $order = 'DESC' === strtoupper($order) ? 'DESC' : 'ASC';
+
+            $alias = 'sort_'.$property;
+            // Put this sort before the default sort ('id') that EasyAdmin adds.
+            $orderBy = $qb->getDQLPart('orderBy');
+            $qb->addSelect(sprintf('(%s) AS HIDDEN %s', $dql, $alias))
+                ->orderBy($alias, $order);
+            foreach ($orderBy as $part) {
+                $qb->addOrderBy($part);
+            }
+        }
+
+        return $qb;
     }
 
     #[\Override]

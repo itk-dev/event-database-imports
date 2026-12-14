@@ -373,6 +373,14 @@
         <source>admin.event.occurrences</source>
         <target state="translated"><![CDATA[Dato & Tid]]></target>
       </trans-unit>
+      <trans-unit id="evFirstOcc" resname="admin.event.first_occurrence">
+        <source>admin.event.first_occurrence</source>
+        <target state="translated">Første forekomst</target>
+      </trans-unit>
+      <trans-unit id="evLastOcc" resname="admin.event.last_occurrence">
+        <source>admin.event.last_occurrence</source>
+        <target state="translated">Sidste forekomst</target>
+      </trans-unit>
       <trans-unit id="qRNDnvW" resname="admin.event.edited.feed">
         <source>admin.event.edited.feed</source>
         <target state="translated">Feed</target>
