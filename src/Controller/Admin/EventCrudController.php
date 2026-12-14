@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
@@ -68,6 +69,14 @@ class EventCrudController extends AbstractBaseCrudController
             ->setPageTitle('edit', new TranslatableMessage('admin.event.edit.title'))
             ->setPageTitle('index', new TranslatableMessage('admin.event.index.title'))
             ->setPageTitle('detail', new TranslatableMessage('admin.event.edit.title'));
+    }
+
+    #[\Override]
+    public function configureAssets(Assets $assets): Assets
+    {
+        // No leading slash: asset() then adds the APP_PATH_PREFIX base path (framework.assets.base_path).
+        return $assets
+            ->addJsFile(Asset::new('scripts/occurrence-end-prefill.js')->onlyOnForms());
     }
 
     #[\Override]
