@@ -30,6 +30,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 class EventCrudController extends AbstractBaseCrudController
 {
@@ -96,6 +97,10 @@ class EventCrudController extends AbstractBaseCrudController
         yield TextareaField::new('excerpt')
             ->setLabel(new TranslatableMessage('admin.event.basic.excerpt'))
             ->setMaxLength(Event::EXCERPT_MAX_LENGTH)
+            // A form constraint and not an entity constraint: EventFactory validates the entity for feed events,
+            // and a feed event can have no excerpt.
+            ->setRequired(true)
+            ->setFormTypeOption('constraints', [new NotBlank(message: 'entity.event.excerpt.not_blank')])
             ->hideOnIndex();
         yield TextEditorField::new('description')
             ->setLabel(new TranslatableMessage('admin.event.basic.description'))
