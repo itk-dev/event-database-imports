@@ -6,11 +6,13 @@ namespace App\Controller\Admin;
 
 use App\Entity\Image;
 use App\Utils\UriHelper;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Image as ImageConstraint;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 class EmbedImageController extends AbstractBaseCrudController
 {
@@ -44,7 +46,15 @@ class EmbedImageController extends AbstractBaseCrudController
                 ->setFileConstraints(new ImageConstraint(mimeTypes: $this->allowedMimeTypes, detectCorrupted: true))
                 // Only offer the allowed types in the file picker. Not via mimeTypes(), which adds a second constraint.
                 ->setCustomOption(ImageField::OPTION_MIME_TYPES, null)
-                ->setFormTypeOption('attr.accept', implode(',', $this->allowedMimeTypes)),
+                ->setFormTypeOption('attr.accept', implode(',', $this->allowedMimeTypes))
+                // The image is required: the editor can replace the image, but cannot remove it.
+                ->isDeletable(false)
+                // EasyAdmin gives the "new" page name when the event has no image. A required file input on an
+                // event that has an image stops the browser submit.
+                ->setRequired(Crud::PAGE_NEW === $pageName)
+                // Server rule for the admin form only. Not an entity constraint: feed events without an image must
+                // continue to import.
+                ->setFormTypeOption('constraints', [new NotBlank(message: 'entity.image.local.not_blank')]),
         ];
     }
 }

@@ -61,6 +61,10 @@
         <source>The start date must be before the end date</source>
         <target>The start date must be before the end date</target>
       </trans-unit>
+      <trans-unit id="iMgLoc1" resname="entity.image.local.not_blank">
+        <source>entity.image.local.not_blank</source>
+        <target>The event must have an image</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -123,6 +123,8 @@ class EventCrudController extends AbstractBaseCrudController
         yield AssociationField::new('image')
             ->setLabel(new TranslatableMessage('admin.event.basic.image'))
             ->hideOnIndex()
+            // A child form field is only required when its parent is required (cf. EmbedImageController).
+            ->setRequired(true)
             ->renderAsEmbeddedForm(EmbedImageController::class);
         yield AssociationField::new('tags')
             ->setLabel(new TranslatableMessage('admin.event.basic.tags'))

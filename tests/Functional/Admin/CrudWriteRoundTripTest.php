@@ -8,6 +8,7 @@ use App\Controller\Admin\EventCrudController;
 use App\Controller\Admin\TagCrudController;
 use App\DataFixtures\OrganizationFixtures;
 use App\Entity\Event;
+use App\Entity\Image;
 use App\Entity\Occurrence;
 use App\Entity\Tag;
 use App\Message\ImageMessage;
@@ -15,6 +16,7 @@ use App\MessageHandler\ImageHandler;
 use App\Tests\Fixtures\TestEventFixtures;
 use App\Tests\Fixtures\TestUserFixtures;
 use App\Tests\Functional\AbstractAdminTestCase;
+use App\Utils\UriHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 
@@ -31,6 +33,11 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
  */
 final class CrudWriteRoundTripTest extends AbstractAdminTestCase
 {
+    /**
+     * @var list<string> the absolute paths of the image files that the test makes
+     */
+    private array $files = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,6 +47,14 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
             TestUserFixtures::class,
             TestEventFixtures::class,
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->files as $file) {
+            @unlink($file);
+        }
+        parent::tearDown();
     }
 
     private function entityManager(): EntityManagerInterface
@@ -107,18 +122,22 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
 
     /**
      * Editing an event through the form persists the change and stamps the
-     * acting user via the blame mechanism.
+     * acting user via the blame mechanism. The image is kept without a new upload.
      */
     public function testEditEventTitleViaEditFormStampsUpdatedBy(): void
     {
         $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Org A Event 1']);
         $this->assertInstanceOf(Event::class, $event);
+        $local = $this->giveImage($event);
         $id = $event->getId();
+        $this->entityManager()->clear();
 
         $this->loginAs(TestUserFixtures::ADMIN_EMAIL);
 
         $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, Action::EDIT, ['entityId' => $id]));
         $this->assertResponseIsSuccessful();
+        // A required file input on an event that has an image stops the browser submit.
+        $this->assertSelectorNotExists('input[name="Event[image][local][file]"][required]');
 
         $form = $crawler->filter('form[name="Event"]')->form();
         $this->client->submit($form, ['Event[title]' => 'Org A Event 1 (edited)']);
@@ -130,6 +149,26 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $this->assertInstanceOf(Event::class, $updated);
         $this->assertSame('Org A Event 1 (edited)', $updated->getTitle());
         $this->assertSame(TestUserFixtures::ADMIN_EMAIL, $updated->getUpdatedBy());
+        $this->assertSame($local, $updated->getImage()?->getLocal());
+    }
+
+    /**
+     * An event without an image cannot be saved in the admin until it gets an image.
+     */
+    public function testEditEventWithoutImageIsRejected(): void
+    {
+        $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Org A Event 1']);
+        $this->assertInstanceOf(Event::class, $event);
+        $id = $event->getId();
+        $this->assertNotNull($id);
+
+        $this->loginAs(TestUserFixtures::ADMIN_EMAIL);
+
+        $this->client->submit($this->editForm($id), ['Event[title]' => 'Org A Event 1 (edited)']);
+        $this->assertResponseIsUnprocessable();
+        $this->assertSelectorTextContains('body', 'Begivenheden skal have et billede');
+
+        $this->assertSame('Org A Event 1', $this->findEvent($id)->getTitle());
     }
 
     /**
@@ -140,7 +179,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Org A Event 1']);
         $this->assertInstanceOf(Event::class, $event);
         $event->setUrl('https://example.com/event');
-        $this->entityManager()->flush();
+        $this->giveImage($event);
         $id = $event->getId();
         $this->entityManager()->clear();
 
@@ -162,7 +201,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
 
     /**
      * The full life of an admin image: upload it, let the async import handle it, edit the event without touching
-     * the image, replace the image, and delete it.
+     * the image, replace the image, and try to delete it.
      *
      * Regression: the import rewrote the stored path to "/uploads/<file>", which EasyAdmin's upload field rejects,
      * so the next edit of the event cleared the image (prod, after 1.3.0).
@@ -226,26 +265,16 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
             $this->assertFileExists($imageDir.$replaced);
             $this->assertFileDoesNotExist($imageDir.$local);
 
-            // 5. Delete the image the way the admin's delete button does: its JavaScript lists the stored value in
-            // the hidden "deleted_files" field (verified against EasyAdmin 5.8 in the browser). Then run the image
-            // import: the file is deleted and the event has no image. The import must not restore the image from its
-            // source, which points at the deleted file.
-            // The detached image row is kept on purpose: it is linked to no event, so it is never indexed or shown.
-            // Do not add orphanRemoval to Event::$image; Image::$event cascades "remove", so removing the orphan
-            // would delete the event.
-            $imageId = $this->findEvent($id)->getImage()?->getId();
+            // 5. Try to delete the image the way the admin's delete button does: its JavaScript lists the stored
+            // value in the hidden "deleted_files" field (verified against EasyAdmin 5.8 in the browser). The image is
+            // required, so the field does not allow delete: the value is ignored and the image is kept.
             $form = $this->editForm($id);
             $form['Event[image][local][deleted_files]'] = (string) json_encode([$replaced]);
             $this->client->submit($form);
             $this->assertResponseRedirects();
 
-            $this->assertFileDoesNotExist($imageDir.$replaced);
-            $this->assertNull($this->findEvent($id)->getImage());
-            $detached = $this->entityManager()->getRepository(\App\Entity\Image::class)->find($imageId);
-            $this->assertInstanceOf(\App\Entity\Image::class, $detached);
-            $this->assertNull($detached->getEvent(), 'The detached image is linked to no event');
-            $handler(new ImageMessage($id, null));
-            $this->assertNull($this->findEvent($id)->getImage());
+            $this->assertFileExists($imageDir.$replaced);
+            $this->assertSame($replaced, $this->findEvent($id)->getImage()?->getLocal());
         } finally {
             @unlink($source);
             foreach ($files as $file) {
@@ -255,7 +284,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
     }
 
     /**
-     * Creating an event in the admin without uploading an image saves the event without an image.
+     * Creating an event in the admin without uploading an image is rejected, and nothing is saved.
      */
     public function testCreateEventWithoutImage(): void
     {
@@ -265,16 +294,44 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
 
         $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, Action::NEW));
         $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('input[name="Event[image][local][file]"][required]');
         $this->client->submit($crawler->filter('form[name="Event"]')->form(), [
             'Event[title]' => 'Event without image',
+            'Event[organization]' => (string) $organization->getId(),
+        ]);
+        $this->assertResponseIsUnprocessable();
+        $this->assertSelectorTextContains('body', 'Begivenheden skal have et billede');
+
+        $this->entityManager()->clear();
+        $this->assertNotInstanceOf(Event::class, $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Event without image']));
+    }
+
+    /**
+     * Creating an event in the admin with an uploaded image saves the event and the image.
+     */
+    public function testCreateEventWithImage(): void
+    {
+        $this->loginAs(TestUserFixtures::ADMIN_EMAIL);
+        $organization = $this->entityManager()->getRepository(\App\Entity\Organization::class)->findOneBy([]);
+        $this->assertInstanceOf(\App\Entity\Organization::class, $organization);
+
+        $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, Action::NEW));
+        $this->assertResponseIsSuccessful();
+        $form = $crawler->filter('form[name="Event"]')->form();
+        $form['Event[image][local][file]']->upload($this->createPng());
+        $this->client->submit($form, [
+            'Event[title]' => 'Event with image',
             'Event[organization]' => (string) $organization->getId(),
         ]);
         $this->assertResponseRedirects();
 
         $this->entityManager()->clear();
-        $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Event without image']);
+        $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Event with image']);
         $this->assertInstanceOf(Event::class, $event);
-        $this->assertNull($event->getImage());
+        $local = $event->getImage()?->getLocal();
+        $this->assertIsString($local);
+        $this->files[] = $this->imageDir().$local;
+        $this->assertFileExists($this->imageDir().$local);
     }
 
     /**
@@ -293,7 +350,9 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
 
         $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, Action::NEW));
         $this->assertResponseIsSuccessful();
-        $this->client->submit($crawler->filter('form[name="Event"]')->form(), [
+        $form = $crawler->filter('form[name="Event"]')->form();
+        $form['Event[image][local][file]']->upload($this->createPng());
+        $this->client->submit($form, [
             'Event[title]' => 'Org editor AB event',
             'Event[organization]' => (string) $ownOrganization->getId(),
         ]);
@@ -320,6 +379,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $repository = $this->entityManager()->getRepository(Event::class);
         $event = $repository->findOneBy(['title' => 'Org editor AB event']);
         $this->assertInstanceOf(Event::class, $event);
+        $this->files[] = $this->imageDir().$event->getImage()?->getLocal();
         $this->assertSame($ownOrganization->getId(), $event->getOrganization()?->getId());
         $this->assertNotInstanceOf(Event::class, $repository->findOneBy(['title' => 'Org editor AB other event']));
         $this->assertNotInstanceOf(Event::class, $repository->findOneBy(['title' => 'Org editor AB event without organization']));
@@ -331,6 +391,40 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $this->assertResponseIsSuccessful();
 
         return $crawler->filter('form[name="Event"]')->form();
+    }
+
+    private function imageDir(): string
+    {
+        return self::getContainer()->getParameter('kernel.project_dir').'/public/images/';
+    }
+
+    /**
+     * Make a small PNG file in the temporary folder. The file is deleted after the test.
+     */
+    private function createPng(): string
+    {
+        $file = sys_get_temp_dir().'/'.uniqid('upload', true).'.png';
+        imagepng(imagecreatetruecolor(10, 10), $file);
+        $this->files[] = $file;
+
+        return $file;
+    }
+
+    /**
+     * Give the event an image with a real file, as an admin upload does. Return the stored "local" value.
+     */
+    private function giveImage(Event $event): string
+    {
+        $local = UriHelper::UPLOAD_FOLDER.'/'.basename($this->createPng());
+        copy(end($this->files), $this->imageDir().$local);
+        $this->files[] = $this->imageDir().$local;
+
+        $image = new Image()->setTitle('Test image')->setLocal($local)->setSource('https://example.com/images/'.$local);
+        $event->setImage($image);
+        $this->entityManager()->persist($image);
+        $this->entityManager()->flush();
+
+        return $local;
     }
 
     private function findEvent(int $id): Event
@@ -349,7 +443,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
     {
         $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Org A Event 1']);
         $this->assertInstanceOf(Event::class, $event);
-        $image = new \App\Entity\Image()->setTitle('To remove')->setSource('https://example.com/image.png');
+        $image = new Image()->setTitle('To remove')->setSource('https://example.com/image.png');
         $event->setImage($image);
         $this->entityManager()->persist($image);
         $this->entityManager()->flush();
@@ -360,15 +454,15 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
 
         // Load the image from the database, so its link back to the event is set as in normal use. Detach it from
         // the event and remove it.
-        $image = $this->entityManager()->getRepository(\App\Entity\Image::class)->find($imageId);
-        $this->assertInstanceOf(\App\Entity\Image::class, $image);
+        $image = $this->entityManager()->getRepository(Image::class)->find($imageId);
+        $this->assertInstanceOf(Image::class, $image);
         $this->assertInstanceOf(Event::class, $image->getEvent());
         $image->getEvent()->setImage(null);
         $this->entityManager()->remove($image);
         $this->entityManager()->flush();
 
         $this->assertNull($this->findEvent($id)->getImage());
-        $this->assertNull($this->entityManager()->getRepository(\App\Entity\Image::class)->find($imageId));
+        $this->assertNull($this->entityManager()->getRepository(Image::class)->find($imageId));
     }
 
     /**
