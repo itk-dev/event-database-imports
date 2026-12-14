@@ -8,7 +8,7 @@ See [keep a changelog] for information about writing changes to this log.
 
 ## [Unreleased]
 
-- [PR-XXX](https://github.com/itk-dev/event-database-imports/pull/XXX)
+- [PR-141](https://github.com/itk-dev/event-database-imports/pull/141)
   Limit the tag choice in the event form to the vocabulary in `EDITOR_TAG_VOCABULARY`. A save removes tags that are
   not in the vocabulary
 - [PR-137](https://github.com/itk-dev/event-database-imports/pull/137)
