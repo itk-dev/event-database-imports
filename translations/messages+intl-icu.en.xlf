@@ -669,6 +669,10 @@
         <source>admin.event.filter.has_organization</source>
         <target>Has organization</target>
       </trans-unit>
+      <trans-unit id="NedRXLE" resname="admin.event.filter.occurrence_start">
+        <source>admin.event.filter.occurrence_start</source>
+        <target>Start date</target>
+      </trans-unit>
       <trans-unit id="QZqnNod" resname="admin.user.filter.has_organization">
         <source>admin.user.filter.has_organization</source>
         <target>Has organization</target>

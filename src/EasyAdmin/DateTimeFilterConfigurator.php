@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\EasyAdmin;
 
 use App\Controller\Admin\DashboardController;
+use App\EasyAdmin\Filter\OccurrenceStartFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Filter\FilterConfiguratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
@@ -16,7 +17,7 @@ class DateTimeFilterConfigurator implements FilterConfiguratorInterface
 {
     public function supports(FilterDto $filterDto, ?FieldDto $fieldDto, EntityDto $entityDto, AdminContext $context): bool
     {
-        return DateTimeFilter::class === $filterDto->getFqcn();
+        return in_array($filterDto->getFqcn(), [DateTimeFilter::class, OccurrenceStartFilter::class], true);
     }
 
     public function configure(FilterDto $filterDto, ?FieldDto $fieldDto, EntityDto $entityDto, AdminContext $context): void
