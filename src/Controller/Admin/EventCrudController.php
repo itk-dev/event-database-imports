@@ -5,7 +5,10 @@ namespace App\Controller\Admin;
 use App\EasyAdmin\Filter\HasOrganizationFilter;
 use App\Entity\Event;
 use App\Entity\Feed;
+use App\Entity\Image;
+use App\Entity\Occurrence;
 use App\Entity\Organization;
+use App\Repository\EventRepository;
 use App\Service\ImageServiceInterface;
 use App\Types\UserRoles;
 use Doctrine\Common\Collections\Order;
@@ -16,6 +19,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetsDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField;
@@ -29,12 +33,16 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
 class EventCrudController extends AbstractBaseCrudController
 {
+    public const string ACTION_DUPLICATE = 'duplicate';
+
     public function __construct(
         private readonly ImageServiceInterface $imageService,
+        private readonly EventRepository $eventRepository,
     ) {
     }
 
@@ -56,7 +64,67 @@ class EventCrudController extends AbstractBaseCrudController
             }
         }
 
+        $sourceId = $this->getContext()?->getRequest()->query->getInt(self::ACTION_DUPLICATE);
+        $source = $sourceId > 0 ? $this->eventRepository->find($sourceId) : null;
+        if ($source instanceof Event && !$source->getFeed() instanceof Feed) {
+            $this->copyEvent($source, $event);
+        }
+
         return $event;
+    }
+
+    /**
+     * Copy the content of an event into a new event. The copy is not persisted and no files are copied here.
+     *
+     * The copy is saved through the usual "new" form. EasyAdminSubscriber copies the image file on persist.
+     */
+    private function copyEvent(Event $source, Event $copy): void
+    {
+        $copy->setTitle(mb_substr('Kopi: '.$source->getTitle(), 0, 255))
+            ->setExcerpt($source->getExcerpt())
+            ->setDescription($source->getDescription())
+            ->setUrl($source->getUrl())
+            ->setTicketUrl($source->getTicketUrl())
+            ->setPublicAccess((bool) $source->hasPublicAccess())
+            ->setLocation($source->getLocation());
+
+        $organization = $source->getOrganization();
+        if ($this->isGranted(UserRoles::ROLE_EDITOR->value) || ($organization instanceof Organization && $this->getUser()->getOrganizations()->contains($organization))) {
+            $copy->setOrganization($organization);
+        }
+
+        foreach ($source->getPartners() as $partner) {
+            $copy->addPartner($partner);
+        }
+        foreach ($source->getTags() as $tag) {
+            $copy->addTag($tag);
+        }
+
+        foreach ($source->getOccurrences() as $occurrence) {
+            $newOccurrence = new Occurrence()
+                ->setTicketPriceRange($occurrence->getTicketPriceRange())
+                ->setRoom($occurrence->getRoom())
+                ->setStatus($occurrence->getStatus());
+            if (null !== $occurrence->getStart()) {
+                $newOccurrence->setStart($occurrence->getStart());
+            }
+            if (null !== $occurrence->getEnd()) {
+                $newOccurrence->setEnd($occurrence->getEnd());
+            }
+            $copy->addOccurrence($newOccurrence);
+        }
+
+        $image = $source->getImage();
+        if ($image instanceof Image && null !== $image->getLocal()) {
+            // The copy shows the file of the source. It gets its own file when it is saved.
+            $newImage = new Image()
+                ->setLocal($image->getLocal())
+                ->setSource((string) $image->getSource());
+            if (null !== $image->getTitle()) {
+                $newImage->setTitle($image->getTitle());
+            }
+            $copy->setImage($newImage);
+        }
     }
 
     #[\Override]
@@ -79,7 +147,21 @@ class EventCrudController extends AbstractBaseCrudController
             $actions->remove(Crud::PAGE_INDEX, Action::NEW);
         }
 
-        return $actions;
+        // EventVoter decides if the user can copy the event (the same rules as for edit).
+        $duplicate = Action::new(self::ACTION_DUPLICATE, new TranslatableMessage('admin.event.action.duplicate'), 'fa fa-copy')
+            // static::class keeps the user in "my events" when the action is used there.
+            ->linkToUrl(fn (Event $event): string => $this->container->get(AdminUrlGeneratorInterface::class)
+                ->setController(static::class)
+                ->setAction(Action::NEW)
+                ->unset(EA::ENTITY_ID)
+                ->set(self::ACTION_DUPLICATE, $event->getId())
+                ->generateUrl())
+            ->displayIf(static fn (Event $event): bool => !$event->getFeed() instanceof Feed);
+
+        return $actions
+            ->add(Crud::PAGE_INDEX, $duplicate)
+            ->add(Crud::PAGE_DETAIL, $duplicate)
+            ->add(Crud::PAGE_EDIT, $duplicate);
     }
 
     #[\Override]

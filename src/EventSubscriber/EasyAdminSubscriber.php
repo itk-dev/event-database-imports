@@ -10,6 +10,7 @@ use App\Entity\Location;
 use App\Entity\Tag;
 use App\Entity\Vocabulary;
 use App\Message\ImageMessage;
+use App\Repository\ImageRepository;
 use App\Service\ContentNormalizerInterface;
 use App\Service\EventFinder;
 use App\Utils\UriHelper;
@@ -18,7 +19,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Event\AfterEntityUpdatedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityPersistedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityUpdatedEvent;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 class EasyAdminSubscriber
@@ -29,6 +32,9 @@ class EasyAdminSubscriber
         private readonly EventFinder $eventFinder,
         private readonly ContentNormalizerInterface $contentNormalizer,
         private readonly UriHelper $uriHelper,
+        private readonly ImageRepository $imageRepository,
+        #[Autowire(param: 'kernel.project_dir')]
+        private readonly string $projectDir,
     ) {
     }
 
@@ -44,6 +50,10 @@ class EasyAdminSubscriber
     public function beforeEntityPersisted(BeforeEntityPersistedEvent $event): void
     {
         $entity = $event->getEntityInstance();
+
+        if ($entity instanceof Event) {
+            $this->copySharedImageFile($entity->getImage());
+        }
 
         $this->handleNormalization($entity);
     }
@@ -109,6 +119,24 @@ class EasyAdminSubscriber
         if ($entity instanceof Vocabulary) {
             $entity->setSlug();
         }
+    }
+
+    /**
+     * Give a new image its own file when a different image row uses the same file (a copied event).
+     *
+     * Two image rows must not share a file, because the admin deletes the old file when an image is replaced.
+     */
+    private function copySharedImageFile(?Image $image): void
+    {
+        $local = $image?->getLocal();
+        if (null === $local || '' === $local || null !== $image->getId() || 0 === $this->imageRepository->count(['local' => $local])) {
+            return;
+        }
+
+        $imageDir = $this->projectDir.'/'.UriHelper::IMAGE_DIR.'/';
+        $newLocal = sprintf('%s/%s-%s.%s', UriHelper::UPLOAD_FOLDER, pathinfo($local, PATHINFO_FILENAME), bin2hex(random_bytes(4)), pathinfo($local, PATHINFO_EXTENSION));
+        new Filesystem()->copy($imageDir.$local, $imageDir.$newLocal);
+        $image->setLocal($newLocal);
     }
 
     private function setImageSource(?Image $image): void

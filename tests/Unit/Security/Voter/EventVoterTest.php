@@ -284,6 +284,35 @@ final class EventVoterTest extends TestCase
     }
 
     /**
+     * The duplicate action follows the edit rules: editors and organization editors of the event's organization may
+     * copy it, but no one may copy a feed event or an event of another organization.
+     */
+    public function testDuplicateAction(): void
+    {
+        $org = new Organization();
+        $user = new User();
+        $user->addOrganization($org);
+
+        $ownEvent = new Event()->setOrganization($org);
+        $otherEvent = new Event()->setOrganization(new Organization());
+        $feedEvent = new Event()->setOrganization($org)->setFeed(new Feed());
+
+        $cases = [
+            'editor, event' => [UserRoles::ROLE_EDITOR, $otherEvent, VoterInterface::ACCESS_GRANTED],
+            'editor, feed event' => [UserRoles::ROLE_EDITOR, $feedEvent, VoterInterface::ACCESS_DENIED],
+            'org editor, own event' => [UserRoles::ROLE_ORGANIZATION_EDITOR, $ownEvent, VoterInterface::ACCESS_GRANTED],
+            'org editor, other event' => [UserRoles::ROLE_ORGANIZATION_EDITOR, $otherEvent, VoterInterface::ACCESS_DENIED],
+            'org editor, feed event' => [UserRoles::ROLE_ORGANIZATION_EDITOR, $feedEvent, VoterInterface::ACCESS_DENIED],
+        ];
+
+        foreach ($cases as $name => [$role, $event, $expected]) {
+            $voter = new EventVoter($this->createSecurity([$role->value]));
+            $subject = ['entity' => $this->createEntityDto(Event::class, $event), 'action' => 'duplicate'];
+            $this->assertSame($expected, $voter->vote($this->createToken($user), $subject, [Permission::EA_EXECUTE_ACTION]), $name);
+        }
+    }
+
+    /**
      * Denies edit action for a user with no roles.
      */
     public function testUserWithoutRoleCannotEdit(): void

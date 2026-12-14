@@ -689,6 +689,10 @@
         <source>admin.crud.delete.in_use</source>
         <target>Dette element kan ikke slettes, fordi det stadig er i brug af andre poster.</target>
       </trans-unit>
+      <trans-unit id="RTXdXDG" resname="admin.event.action.duplicate">
+        <source>admin.event.action.duplicate</source>
+        <target>Kopiér</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
