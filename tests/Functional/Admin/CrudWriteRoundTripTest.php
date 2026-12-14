@@ -267,6 +267,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $this->assertResponseIsSuccessful();
         $this->client->submit($crawler->filter('form[name="Event"]')->form(), [
             'Event[title]' => 'Event without image',
+            'Event[excerpt]' => 'Excerpt',
             'Event[organization]' => (string) $organization->getId(),
         ]);
         $this->assertResponseRedirects();
@@ -275,6 +276,52 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Event without image']);
         $this->assertInstanceOf(Event::class, $event);
         $this->assertNull($event->getImage());
+    }
+
+    /**
+     * The excerpt is required in the admin: a form without an excerpt is rejected, and no event is saved.
+     */
+    public function testCreateEventWithoutExcerptIsRejected(): void
+    {
+        $this->loginAs(TestUserFixtures::ADMIN_EMAIL);
+        $organization = $this->entityManager()->getRepository(\App\Entity\Organization::class)->findOneBy([]);
+        $this->assertInstanceOf(\App\Entity\Organization::class, $organization);
+
+        $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, Action::NEW));
+        $this->assertResponseIsSuccessful();
+        $this->client->submit($crawler->filter('form[name="Event"]')->form()->disableValidation(), [
+            'Event[title]' => 'Event without excerpt',
+            'Event[excerpt]' => '',
+            'Event[organization]' => (string) $organization->getId(),
+        ]);
+        $this->assertResponseIsUnprocessable();
+
+        $this->entityManager()->clear();
+        $this->assertNotInstanceOf(Event::class, $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Event without excerpt']));
+    }
+
+    /**
+     * An excerpt with HTML is stored as plain text.
+     */
+    public function testExcerptWithHtmlIsStoredWithoutTags(): void
+    {
+        $this->loginAs(TestUserFixtures::ADMIN_EMAIL);
+        $organization = $this->entityManager()->getRepository(\App\Entity\Organization::class)->findOneBy([]);
+        $this->assertInstanceOf(\App\Entity\Organization::class, $organization);
+
+        $crawler = $this->client->request(\Symfony\Component\HttpFoundation\Request::METHOD_GET, $this->adminUrl(EventCrudController::class, Action::NEW));
+        $this->assertResponseIsSuccessful();
+        $this->client->submit($crawler->filter('form[name="Event"]')->form(), [
+            'Event[title]' => 'Event with HTML excerpt',
+            'Event[excerpt]' => '<p>Hello <b>world</b> &amp; more.</p>',
+            'Event[organization]' => (string) $organization->getId(),
+        ]);
+        $this->assertResponseRedirects();
+
+        $this->entityManager()->clear();
+        $event = $this->entityManager()->getRepository(Event::class)->findOneBy(['title' => 'Event with HTML excerpt']);
+        $this->assertInstanceOf(Event::class, $event);
+        $this->assertSame('Hello world & more.', $event->getExcerpt());
     }
 
     /**
@@ -295,6 +342,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $this->assertResponseIsSuccessful();
         $this->client->submit($crawler->filter('form[name="Event"]')->form(), [
             'Event[title]' => 'Org editor AB event',
+            'Event[excerpt]' => 'Excerpt',
             'Event[organization]' => (string) $ownOrganization->getId(),
         ]);
         $this->assertResponseRedirects();
@@ -303,6 +351,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $form = $crawler->filter('form[name="Event"]')->form()->disableValidation();
         $this->client->submit($form, [
             'Event[title]' => 'Org editor AB other event',
+            'Event[excerpt]' => 'Excerpt',
             'Event[organization]' => (string) $otherOrganization->getId(),
         ]);
         $this->assertResponseIsUnprocessable();
@@ -312,6 +361,7 @@ final class CrudWriteRoundTripTest extends AbstractAdminTestCase
         $form = $crawler->filter('form[name="Event"]')->form()->disableValidation();
         $this->client->submit($form, [
             'Event[title]' => 'Org editor AB event without organization',
+            'Event[excerpt]' => 'Excerpt',
             'Event[organization]' => '',
         ]);
         $this->assertResponseIsUnprocessable();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service;
 
+use App\Entity\Event;
 use App\Service\ContentNormalizer;
 use App\Tests\Utils\TestData;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,6 +56,26 @@ final class ContentNormalizerTest extends KernelTestCase
         $this->assertSame(255, mb_strlen($trimmed));
         $this->assertStringEndsWith('surv', $trimmed);
         $this->assertStringEndsNotWith(' ', $trimmed);
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public function testHtmlToExcerpt(): void
+    {
+        $service = $this->getContentNormalizerService();
+
+        // Tags are removed, inline elements do not add spaces, and entities are decoded.
+        $this->assertSame('Hello world & "more".', $service->htmlToExcerpt('<p>Hello <b>world</b> &amp; &quot;more&quot;.</p>'));
+
+        // Block elements are separated by one space, and whitespace is collapsed.
+        $this->assertSame('One Two Three Four', $service->htmlToExcerpt("<h2>One</h2><p>Two<br>Three</p>\n\n<ul><li>Four</li></ul>"));
+
+        // Long text is cut at a whole word with a maximum of 255 characters.
+        $excerpt = $service->htmlToExcerpt('<p>'.TestData::LONG_STRING.'</p>');
+        $this->assertLessThanOrEqual(Event::EXCERPT_MAX_LENGTH, mb_strlen($excerpt));
+        $this->assertSame(255, Event::EXCERPT_MAX_LENGTH);
+        $this->assertStringEndsWith('It', $excerpt);
     }
 
     /**

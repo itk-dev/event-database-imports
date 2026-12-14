@@ -57,6 +57,10 @@
         <source>entity.organization.name.not_unique</source>
         <target>An organization with the same name all ready exists</target>
       </trans-unit>
+      <trans-unit id="eXc9NbL" resname="entity.event.excerpt.not_blank">
+        <source>entity.event.excerpt.not_blank</source>
+        <target>Excerpt cannot be empty</target>
+      </trans-unit>
       <trans-unit id="HnF8JJX" resname="The start date must be before the end date">
         <source>The start date must be before the end date</source>
         <target>The start date must be before the end date</target>

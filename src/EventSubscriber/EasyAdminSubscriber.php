@@ -78,10 +78,9 @@ class EasyAdminSubscriber
 
             $excerpt = $entity->getExcerpt();
             if (!in_array($excerpt, [null, '', '0'], true)) {
-                $excerpt = $this->contentNormalizer->trimLength($excerpt, Event::EXCERPT_MAX_LENGTH);
-                $entity->setExcerpt($excerpt);
+                $entity->setExcerpt($this->contentNormalizer->htmlToExcerpt($excerpt));
             } elseif (!is_null($description)) {
-                $entity->setExcerpt($description);
+                $entity->setExcerpt($this->contentNormalizer->htmlToExcerpt($description));
             }
 
             $image = $entity->getImage();
