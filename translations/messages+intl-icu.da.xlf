@@ -97,6 +97,10 @@
         <source>admin.event.basic.tags</source>
         <target state="translated">Tags</target>
       </trans-unit>
+      <trans-unit id="tagsVocHelp" resname="admin.event.basic.tags_vocabulary_help">
+        <source>admin.event.basic.tags_vocabulary_help</source>
+        <target state="translated">Du kan kun vælge tags fra vokabulariet "{vocabulary}". Andre tags bliver fjernet, når du gemmer arrangementet.</target>
+      </trans-unit>
       <trans-unit id="ehe_yFw" resname="admin.event.location.headline">
         <source>admin.event.location.headline</source>
         <target state="translated">Sted</target>

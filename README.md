@@ -108,6 +108,23 @@ hence use this command:
 docker compose exec phpfpm composer install --no-dev --optimize-autoloader
 ```
 
+#### Tag vocabulary in the event form
+
+The env variable `EDITOR_TAG_VOCABULARY` limits the tag choice in the event form to one vocabulary. The value is
+the slug of the vocabulary (`Vocabulary::slug`), for example `aarhusguiden`.
+
+- An empty value (the default) gives no limit. The form shows all tags.
+- When the value is set, the form shows only the tags of that vocabulary. The limit applies to all roles. When a
+  user saves an event, the form removes the tags that are not in the vocabulary.
+- If no vocabulary has the slug, the event pages show an error.
+- Feed imports do not use this variable. Feed events keep all their tags.
+
+Set the value in `.env.local` on the server:
+
+```dotenv
+EDITOR_TAG_VOCABULARY=aarhusguiden
+```
+
 #### Recommend setup
 
 Using all three repositories, you can create the setup depicted below and have communication between the backend
