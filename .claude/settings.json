@@ -3,7 +3,7 @@
   "env": {
     "COMPOSE_USER": "deploy"
   },
-  "enabledMcpjsonServers": ["context7", "symfony-ai-mate"],
+  "enabledMcpjsonServers": ["context7"],
   "permissions": {
     "allow": [
       "Bash(cat:*)",

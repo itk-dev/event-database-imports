@@ -134,7 +134,7 @@ cluster** — no shared database, no HTTP call between them.
 ## Claude Code automation
 
 `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, and `.mcp.json` configure this repo's Claude Code
-setup. All hooks and MCP servers run tooling **inside the `phpfpm` container**.
+setup. All hooks run tooling **inside the `phpfpm` container**.
 
 - **Hooks** — `SessionStart` boots the stack and checks host prerequisites; `PostToolUse` auto-runs Rector (on
   `src/` and `tests/` PHP), php-cs-fixer, phpstan, twig-cs-fixer, `composer normalize`, prettier, and markdownlint
@@ -148,9 +148,11 @@ setup. All hooks and MCP servers run tooling **inside the `phpfpm` container**.
   (Doctrine diff + validate), `authorization-reviewer` (EasyAdmin voter layer), `messenger-handler-reviewer`
   (async pipeline).
 - **Skills** (`.claude/skills/`, user-invocable): `/changelog-entry`, `/new-message`.
-- **MCP servers** (`.mcp.json`): `context7` (library docs) and `symfony-ai-mate` — Symfony AI Mate runs in the
-  `phpfpm` container and exposes service-container introspection, Symfony profiler access, and Monolog log search.
-  After changing services or Mate extensions, re-run `docker compose exec phpfpm vendor/bin/mate discover`.
+- **Symfony AI Mate skills** (`.claude/skills/mate-*`): symlinks to `.agents/skills/`. `vendor/bin/mate discover`
+  generates them. They use the Mate CLI (`docker compose exec phpfpm vendor/bin/mate tools:call …`) for
+  service-container introspection, Symfony profiler access, and Monolog log search. Mate 0.15 has no MCP server.
+  After you change services or Mate extensions, run `docker compose exec phpfpm vendor/bin/mate discover` again.
+- **MCP servers** (`.mcp.json`): `context7` (library docs).
   PhpStorm's MCP (symbol info, inspections, Xdebug) is also available when the IDE is open — no repo config needed.
 
 <!-- BEGIN AI_MATE_AGENTS_IMPORT -->

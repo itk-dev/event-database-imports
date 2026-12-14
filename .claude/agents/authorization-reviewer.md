@@ -1,7 +1,7 @@
 ---
 name: authorization-reviewer
 description: Review EasyAdmin voter and CRUD-controller authorization changes for the specific failure modes this codebase has hit. Invoke after changing anything under src/Security/Voter/ or a *CrudController::configureActions().
-tools: Glob, Grep, LS, Read, Bash
+tools: Glob, Grep, Read, Bash
 model: sonnet
 ---
 
