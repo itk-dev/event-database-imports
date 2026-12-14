@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
-use App\Entity\Event;
 use App\Message\EventMessage;
 use App\Message\FeedItemNormalizationMessage;
 use App\Repository\FeedRepository;
@@ -46,8 +45,7 @@ final readonly class FeedItemNormalizationHandler
         if (!in_array($feedItemData->excerpt, [null, '', '0'], true)) {
             try {
                 $feedItemData->excerpt = $this->contentNormalizer->sanitize($feedItemData->excerpt);
-                $feedItemData->excerpt = $this->contentNormalizer->getTextFromHtml($feedItemData->excerpt);
-                $feedItemData->excerpt = $this->contentNormalizer->trimLength($feedItemData->excerpt, Event::EXCERPT_MAX_LENGTH);
+                $feedItemData->excerpt = $this->contentNormalizer->htmlToExcerpt($feedItemData->excerpt);
             } catch (\Exception $exception) {
                 $this->logger->error($exception->getMessage());
             }
