@@ -377,6 +377,14 @@
         <source>admin.event.occurrences</source>
         <target>Occurrences</target>
       </trans-unit>
+      <trans-unit id="evFirstOcc" resname="admin.event.first_occurrence">
+        <source>admin.event.first_occurrence</source>
+        <target>First occurrence</target>
+      </trans-unit>
+      <trans-unit id="evLastOcc" resname="admin.event.last_occurrence">
+        <source>admin.event.last_occurrence</source>
+        <target>Last occurrence</target>
+      </trans-unit>
       <trans-unit id="qRNDnvW" resname="admin.event.edited.feed">
         <source>admin.event.edited.feed</source>
         <target>Feed</target>

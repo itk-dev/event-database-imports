@@ -234,6 +234,26 @@ class Event implements IndexItemInterface, EditableEntityInterface, \Stringable
         return $this->occurrences;
     }
 
+    /**
+     * Get the lowest start of the occurrences (for display in the admin only).
+     */
+    public function getFirstOccurrenceStart(): ?\DateTimeImmutable
+    {
+        $starts = array_filter($this->occurrences->map(static fn (Occurrence $o): ?\DateTimeImmutable => $o->getStart())->toArray());
+
+        return [] === $starts ? null : min($starts);
+    }
+
+    /**
+     * Get the highest end of the occurrences (for display in the admin only).
+     */
+    public function getLastOccurrenceEnd(): ?\DateTimeImmutable
+    {
+        $ends = array_filter($this->occurrences->map(static fn (Occurrence $o): ?\DateTimeImmutable => $o->getEnd())->toArray());
+
+        return [] === $ends ? null : max($ends);
+    }
+
     public function addOccurrence(Occurrence $occurrence): static
     {
         if (!$this->occurrences->contains($occurrence)) {
